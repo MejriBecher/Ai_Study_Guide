@@ -67,12 +67,16 @@ _template_prompt = ChatPromptTemplate.from_messages([
 ])
 
 
-def charger_et_indexer_pdfs() -> FAISS:
+def charger_et_indexer_pdfs(chemins_pdfs: list[Path] | None = None) -> FAISS:
     """
-    Charge tous les PDFs du dossier data/, les découpe en chunks,
-    les vectorise et retourne un index FAISS prêt pour la recherche.
+    Charge les PDFs spécifiés (ou tous ceux du dossier data/ si aucun chemin fourni),
+    les découpe en chunks, les vectorise et retourne un index FAISS.
     """
-    pdfs = list(DOSSIER_DATA.glob("*.pdf"))
+    if chemins_pdfs is None:
+        pdfs = list(DOSSIER_DATA.glob("*.pdf"))
+    else:
+        pdfs = chemins_pdfs
+
     if not pdfs:
         journal.warning("Aucun PDF trouvé dans %s", DOSSIER_DATA)
         raise FileNotFoundError(f"Aucun fichier PDF dans {DOSSIER_DATA}")

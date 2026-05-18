@@ -44,29 +44,19 @@ if fichier_upload is not None and fichier_upload.name != st.session_state.get("d
     for key in ["resume", "concepts", "flashcards", "quiz", "quiz_reponses", "texte_brut"]:
         st.session_state.pop(key, None)
     try:
-        st.session_state.vectorstore = charger_et_indexer_pdfs()
-        st.info(" Index FAISS reconstruit avec le nouveau fichier.")
+        st.session_state.vectorstore = charger_et_indexer_pdfs([chemin_pdf])
+        st.info(" Index FAISS construit avec le fichier uploadé.")
     except Exception as e:
         journal.error("Erreur lors de l'indexation : %s", e)
         st.error(f"Erreur lors de l'indexation : {e}")
         st.session_state.vectorstore = None
 
 # ---------------------------------------------------------------------------
-# Construction / réutilisation de l'index FAISS
+# Aucun index au démarrage — on attend un upload
 # ---------------------------------------------------------------------------
 if "vectorstore" not in st.session_state or st.session_state.vectorstore is None:
-    try:
-        st.session_state.vectorstore = charger_et_indexer_pdfs()
-        st.info(" Index FAISS construit avec succès.")
-        for key in ["resume", "concepts", "flashcards", "quiz", "quiz_reponses", "texte_brut"]:
-            st.session_state.pop(key, None)
-    except FileNotFoundError as e:
-        st.warning(str(e))
-        st.session_state.vectorstore = None
-    except Exception as e:
-        journal.error("Erreur lors de l'indexation : %s", e)
-        st.error(f"Erreur lors de l'indexation : {e}")
-        st.session_state.vectorstore = None
+    st.info(" Veuillez uploader un fichier PDF pour commencer.")
+    st.session_state.vectorstore = None
 
 # ---------------------------------------------------------------------------
 # Extraire le texte brut depuis l'index FAISS (une seule fois)
